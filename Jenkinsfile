@@ -3,6 +3,10 @@ pipeline {
   tools {
     nodejs 'node24'
   }
+  environment {
+    IMAGEN  = 'misaelm27/api-notas'
+    VERSION = "1.0.${env.BUILD_NUMBER}"
+  }
   options {
     skipDefaultCheckout()
     timeout(time: 15, unit: 'MINUTES')
@@ -38,6 +42,13 @@ pipeline {
         timeout(time: 5, unit: 'MINUTES') {
           waitForQualityGate abortPipeline: true
         }
+      }
+    }
+    stage('Build imagen') {
+      steps {
+        sh "docker build -t ${IMAGEN}:${VERSION} ."
+        sh "docker tag ${IMAGEN}:${VERSION} ${IMAGEN}:latest"
+        sh "docker image ls ${IMAGEN}"
       }
     }
   }

@@ -1,0 +1,11 @@
+node_modules
+tests
+coverage
+reports
+.scannerwork
+.git
+.github
+Jenkinsfile
+sonar-project.properties
+infra
+*.md
