@@ -1,5 +1,8 @@
 pipeline {
   agent any
+  tools {
+    nodejs 'node24'
+  }
   options {
     skipDefaultCheckout()
     timeout(time: 15, unit: 'MINUTES')
@@ -9,6 +12,18 @@ pipeline {
       steps {
         checkout scm
         sh 'git log -1 --oneline'
+      }
+    }
+    stage('Tests') {
+      steps {
+        sh 'npm ci'
+        sh 'npm test'
+      }
+      post {
+        always {
+          junit testResults: 'reports/junit.xml', allowEmptyResults: true
+          archiveArtifacts artifacts: 'coverage/**', allowEmptyArchive: true
+        }
       }
     }
   }
