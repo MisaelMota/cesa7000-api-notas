@@ -3,6 +3,9 @@ pipeline {
   tools {
     nodejs 'node24'
   }
+  parameters {
+    booleanParam(name: 'PUBLICAR', defaultValue: true, description: 'Subir la imagen a DockerHub')
+  }
   environment {
     IMAGEN  = 'misaelm27/api-notas'
     VERSION = "1.0.${env.BUILD_NUMBER}"
@@ -60,6 +63,32 @@ pipeline {
           --severity CRITICAL --exit-code 1 --ignore-unfixed \\
           ${IMAGEN}:${VERSION}"""
       }
+    }
+    stage('Publicar') {
+      when {
+        expression { params.PUBLICAR }
+      }
+      steps {
+        withCredentials([usernamePassword(
+            credentialsId: 'dockerhub-cred',
+            usernameVariable: 'USUARIO',
+            passwordVariable: 'TOKEN')]) {
+          sh 'echo "$TOKEN" | docker login -u "$USUARIO" --password-stdin'
+          sh "docker push ${IMAGEN}:${VERSION}"
+          sh "docker push ${IMAGEN}:latest"
+        }
+      }
+    }
+  }
+  post {
+    always {
+      sh 'docker logout'
+    }
+    success {
+      echo "Correcto: ${IMAGEN}:${VERSION}"
+    }
+    failure {
+      echo 'Revisar la etapa en rojo'
     }
   }
 }
